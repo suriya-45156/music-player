@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stylish Music Player UI</title>
+    <style>
+        :root {
+            --primary-bg: #0f0f23;
+            --card-bg: #1a1a2e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0c0;
+            --accent-color: #667eea;
+            --accent-hover: #5a67d8;
+            --left-container-bg: #2d3748;
+            --record-bg: #1a1a2e;
+            --record-border: #4a5568;
+            --record-ring: #f7fafc;
+            --progress-bg: #4a5568;
+            --progress-start: #667eea;
+            --progress-end: #764ba2;
+            --button-text: #e2e8f0;
+            --button-hover-bg: rgba(255, 255, 255, 0.1);
+            --play-button-hover: #667eea;
+            --glow-color: rgba(102, 126, 234, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: scale(1) translateY(0px); opacity: 0.5; }
+            50% { transform: scale(1.1) translateY(-20px); opacity: 0.8; }
+        }
+
+        .music__card {
+            background: linear-gradient(145deg, var(--card-bg), rgba(102, 126, 234, 0.1));
+            color: var(--text-primary);
+            border-radius: 24px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            overflow: hidden;
+            width: 480px;
+            max-width: 90vw;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .music__card:hover {
+            transform: translateY(-8px);
+            box-shadow: 
+                0 35px 70px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(102, 126, 234, 0.2);
+        }
+
+        .left__container {
+            background: linear-gradient(135deg, var(--left-container-bg), rgba(102, 126, 234, 0.2));
+            padding: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 160px;
+            position: relative;
+            border-right: 1px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .record__frame {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--record-bg), #2a2a40);
+            border: 8px solid var(--record-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.4),
+                inset 0 2px 4px rgba(255, 255, 255, 0.1);
+            animation: rotateRecord 16s linear infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .music__card:hover .record__frame {
+            animation-play-state: paused;
+            transform: scale(1.05);
+        }
+
+        .record__highlight {
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 20px;
+            height: 50px;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 50% 0 50% 0;
+            filter: blur(8px);
+            transform: rotate(-45deg);
+            pointer-events: none;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .record__ring {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--record-ring), #e2e8f0);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.3),
+                inset 0 2px 4px rgba(255, 255, 255, 0.3);
+            border: 3px solid rgba(102, 126, 234, 0.5);
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes rotateRecord {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .right__container {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-grow: 1;
+            min-width: 200px;
+        }
+
+        .song__title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            background: linear-gradient(135deg, var(--text-primary), #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.3s ease;
+            letter-spacing: -0.02em;
+        }
+
+        .song__title:hover {
+            filter: drop-shadow(0 0 10px var(--glow-color));
+        }
+
+        .song__author {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+
+        .song__author:hover {
+            color: var(--text-primary);
+        }
+
+        .progress__bar__container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .timestamp__before,
+        .timestamp__after {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            min-width: 40px;
+            transition: color 0.3s ease;
+        }
+
+        .timestamp__before:hover,
+        .timestamp__after:hover {
+            color: var(--text-primary);
+        }
+
+        .progress__line {
+            background: linear-gradient(90deg, var(--progress-bg), rgba(102, 126, 234, 0.2));
+            height: 8px;
+            border-radius: 4px;
+            flex-grow: 1;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .progress__line:hover {
+            box-shadow: 0 0 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress__line::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 45%;
+            background: linear-gradient(90deg, var(--progress-start), var(--progress-end));
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 0 12px var(--glow-color);
+        }
+
+        .progress__line::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            transform: translate(50%, -50%);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 12px var(--glow-color);
+        }
+
+        .progress__line:hover::after {
+            transform: translate(50%, -50%) scale(1.2);
+        }
+
+        .song__buttons {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .previous__btn,
+        .play__btn,
+        .next__btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: var(--button-text);
+            cursor: pointer;
+            padding: 16px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 56px;
+            height: 56px;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .previous__btn::before,
+        .next__btn::before,
+        .play__btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--glow-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .previous__btn:hover::before,
+        .next__btn:hover::before,
+        .play__btn:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .previous__btn:hover,
+        .next__btn:hover {
+            background: var(--button-hover-bg);
+            transform: translateY(-2px) scale(1.1);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .play__btn {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: scale(1);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .play__btn:hover {
+            transform: translateY(-4px) scale(1.15);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        svg {
+            width: 26px;
+            height: 26px;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+            transition: transform 0.2s ease;
+        }
+
+        .play__btn svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .previous__btn:hover svg,
+        .next__btn:hover svg,
+        .play__btn:hover svg {
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 600px) {
+            .music__card {
+                flex-direction: column;
+                width: 90%;
+                border-radius: 20px;
+            }
+
+            .left__container {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(102, 126, 234, 0.3);
+                padding: 24px;
+            }
+
+            .right__container {
+                padding: 28px;
+            }
+
+            .song__buttons {
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="music__card">
+        <div class="left__container">
+            <div class="record__frame">
+                <div class="record__highlight"></div>
+                <div class="record__ring"></div>
+            </div>
+        </div>
+        <div class="right__container">
+            <div class="song__title">Neon Dreams</div>
+            <div class="song__author">Cosmic Waves</div>
+            <div class="progress__bar__container">
+                <div class="timestamp__before">1:23</div>
+                <div class="progress__line"></div>
+                <div class="timestamp__after">4:15</div>
+            </div>
+            <div class="song__buttons">
+                <div class="previous__btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <path d="M440-240 200-480l240-240 56 56-183 184 183 184-56 56Zm264 0L464-480l240-240 56 56-183 184 183 184-56 56Z"/>
+                    </svg>
+                </div>
+                <div class="play__btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <path d="M320-200v-560l440 280-440 280Zm80-280Zm0 134 210-134-210-134v268Z"/>
+                    </svg>
+                </div>
+                <div class="next__btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <path d="M383-480 200-664l56-56 240 240-240 240-56-56 183-184Zm264 0L464-664l56-56 240 240-240 240-56-56 183-184Z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
